@@ -232,13 +232,13 @@ const Footer: React.FC = () => {
         id="aria-font"
       >
         <p>
-          © {currentYear} All Rights Are Reserved by Free For Charity a US 501c3 Non Profit | A
-          project of{' '}
+          © {currentYear} All Rights Are Reserved by Free For Charity a US 501c3 Non Profit |
+          Supported by{' '}
           <Link
             href="https://freeforcharity.org"
             className="underline text-[#2EA3F2] hover:text-[#2EA3F2] transition-colors"
           >
-            https://freeforcharity.org
+            Free For Charity
           </Link>
         </p>
       </div>
