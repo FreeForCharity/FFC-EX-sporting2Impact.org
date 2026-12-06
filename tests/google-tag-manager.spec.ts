@@ -1,5 +1,17 @@
-import { test, expect } from '@playwright/test'
+import { test, expect, type Page } from '@playwright/test'
 import { testConfig } from './test.config'
+
+/**
+ * The GTM component uses next/script with strategy="lazyOnload", which injects
+ * the script only after the window load event, once the browser is idle.
+ * page.goto() resolves at the load event, so checking straight away races the
+ * injection. Wait for the script and dataLayer before asserting.
+ */
+async function gotoAndWaitForGtm(page: Page) {
+  await page.goto('/')
+  await page.locator('script[id="gtm-script"]').waitFor({ state: 'attached', timeout: 15000 })
+  await page.waitForFunction(() => Array.isArray(window.dataLayer), undefined, { timeout: 15000 })
+}
 
 /**
  * Google Tag Manager (GTM) Tests
@@ -15,7 +27,7 @@ import { testConfig } from './test.config'
 
 test.describe('Google Tag Manager Integration', () => {
   test('should initialize dataLayer on page load', async ({ page }) => {
-    await page.goto('/')
+    await gotoAndWaitForGtm(page)
 
     // Check if dataLayer exists and is initialized
     const hasDataLayer = await page.evaluate(() => {
@@ -26,7 +38,7 @@ test.describe('Google Tag Manager Integration', () => {
   })
 
   test('should load GTM script with correct ID', async ({ page }) => {
-    await page.goto('/')
+    await gotoAndWaitForGtm(page)
 
     // Check for GTM script element
     const gtmScript = await page.locator('script[id="gtm-script"]').count()
@@ -49,7 +61,7 @@ test.describe('Google Tag Manager Integration', () => {
   })
 
   test('should push events to dataLayer', async ({ page }) => {
-    await page.goto('/')
+    await gotoAndWaitForGtm(page)
 
     // Verify we can push events to dataLayer
     const canPushToDataLayer = await page.evaluate(() => {
@@ -64,7 +76,7 @@ test.describe('Google Tag Manager Integration', () => {
   })
 
   test('should load GTM script after page interaction', async ({ page }) => {
-    await page.goto('/')
+    await gotoAndWaitForGtm(page)
 
     // Verify GTM script exists on the page
     // Note: Next.js Script component with lazyOnload strategy
@@ -115,7 +127,7 @@ test.describe('Google Tag Manager Configuration', () => {
     // This test verifies that GTM loads with the configured ID from test.config.ts
     // The GTM_ID is configured in the component
 
-    await page.goto('/')
+    await gotoAndWaitForGtm(page)
 
     // GTM script should always be present with the configured ID
     const gtmScript = await page.locator('script[id="gtm-script"]').count()
