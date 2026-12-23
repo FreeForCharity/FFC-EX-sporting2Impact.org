@@ -1,6 +1,9 @@
 import { render, screen } from '@testing-library/react'
 import SeasonalBanner from '../../src/components/seasonal-banner'
 
+// The real hook reads the clock once per page view, so one file could test one date.
+jest.mock('../../src/lib/use-now', () => ({ useNow: (builtAt: number) => builtAt }))
+
 describe('SeasonalBanner', () => {
   afterEach(() => jest.useRealTimers())
 

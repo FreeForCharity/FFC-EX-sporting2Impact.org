@@ -2,6 +2,9 @@ import { fireEvent, render, screen, within } from '@testing-library/react'
 import Events from '../../src/components/events'
 import UpcomingEvents from '../../src/components/home/upcoming-events'
 
+// The real hook reads the clock once per page view, so one file could test one date.
+jest.mock('../../src/lib/use-now', () => ({ useNow: (builtAt: number) => builtAt }))
+
 const freeze = (instant: string) => {
   const now = Date.parse(instant)
   jest.useFakeTimers({ now })
