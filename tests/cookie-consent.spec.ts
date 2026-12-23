@@ -14,6 +14,10 @@ import { testConfig } from './test.config'
  * Note: Test expectations use values from test.config.ts for easy customization
  */
 
+const NO_OPTIONAL_COOKIES = 'This site has no optional cookies, so it shows no banner'
+
+test.skip(!testConfig.cookieConsent.configured, NO_OPTIONAL_COOKIES)
+
 test.describe('Cookie Consent Banner', () => {
   test.beforeEach(async ({ page, context }) => {
     // Clear cookies and localStorage before each test
@@ -21,6 +25,10 @@ test.describe('Cookie Consent Banner', () => {
     await page.goto('/')
     await page.evaluate(() => localStorage.clear())
     await page.reload()
+    // Wait for client-side hydration so CookieConsent useEffect runs
+    await page.waitForSelector('[role="region"][aria-label="Cookie consent notice"]', {
+      timeout: 15000,
+    })
   })
 
   test('should display cookie consent banner on first visit', async ({ page }) => {
@@ -124,6 +132,10 @@ test.describe('Cookie Preferences Modal', () => {
     await page.goto('/')
     await page.evaluate(() => localStorage.clear())
     await page.reload()
+    // Wait for client-side hydration so CookieConsent useEffect runs
+    await page.waitForSelector('[role="region"][aria-label="Cookie consent notice"]', {
+      timeout: 15000,
+    })
   })
 
   test('should open preferences modal when clicking Customize', async ({ page }) => {
@@ -300,6 +312,10 @@ test.describe('Cookie Consent Accessibility', () => {
     await page.goto('/')
     await page.evaluate(() => localStorage.clear())
     await page.reload()
+    // Wait for client-side hydration so CookieConsent useEffect runs
+    await page.waitForSelector('[role="region"][aria-label="Cookie consent notice"]', {
+      timeout: 15000,
+    })
   })
 
   test('modal should have proper ARIA attributes', async ({ page }) => {
@@ -315,4 +331,45 @@ test.describe('Cookie Consent Accessibility', () => {
     const banner = page.locator('[role="region"][aria-label="Cookie consent notice"]')
     await expect(banner).toHaveAttribute('aria-label', 'Cookie consent notice')
   })
+})
+
+test('an advertising opt-out reaches another open tab without navigation', async ({
+  context,
+  page,
+}) => {
+  await page.goto('/', { waitUntil: 'domcontentloaded' })
+  await page
+    .getByRole('button', { name: testConfig.cookieConsent.buttons.acceptAll, exact: true })
+    .click()
+  const other = await context.newPage()
+  await other.goto('/', { waitUntil: 'domcontentloaded' })
+  await expect(other.getByTestId('sale-share-opt-out')).toBeVisible()
+  await context.addCookies([{ name: '_fbp', value: 'previous-ad-cookie', url: other.url() }])
+  await page.getByTestId('sale-share-opt-out').click()
+  await expect(other.getByTestId('sale-share-opted-out')).toBeVisible()
+  await expect
+    .poll(() =>
+      other.evaluate(() => {
+        const entries = window.dataLayer.map((entry) =>
+          Array.from(entry as unknown as ArrayLike<unknown>)
+        )
+        return entries.some(
+          (entry) =>
+            entry[0] === 'consent' &&
+            entry[1] === 'update' &&
+            (entry[2] as Record<string, string>)?.ad_storage === 'denied' &&
+            (entry[2] as Record<string, string>)?.ad_user_data === 'denied'
+        )
+      })
+    )
+    .toBe(true)
+  await expect
+    .poll(() =>
+      other.evaluate(() =>
+        window.dataLayer.some((entry) => entry.marketing_consent === 'denied' && !entry.event)
+      )
+    )
+    .toBe(true)
+  expect((await context.cookies()).some((cookie) => cookie.name === '_fbp')).toBe(false)
+  await other.close()
 })
