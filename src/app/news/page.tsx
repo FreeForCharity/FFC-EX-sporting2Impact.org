@@ -33,9 +33,9 @@ const articles = {
 
 export default function NewsPage() {
   return (
-    <main id="main-content" className="site-main">
+    <main id="main-content" className="site-main inset-page">
       <JsonLd data={articles} />
-      <h1 className="title-bar">News &amp; Highlights</h1>
+      <h1 className="news-heading">News &amp; Highlights</h1>
       <ImpactStats builtAt={BUILT_AT} />
       {news.map((post) => (
         <NewsPost key={post.slug} post={post} />

@@ -51,7 +51,7 @@ const WAYS_TO_HELP = [
 
 export default function JoinUsPage() {
   return (
-    <main id="main-content" className="site-main">
+    <main id="main-content" className="site-main inset-page">
       <section className="join-hero">
         <h1>Join Us in Building a Healthier Community</h1>
         <p>

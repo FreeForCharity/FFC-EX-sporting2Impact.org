@@ -80,13 +80,19 @@
 }
 
 .site-main > * {
-  max-width: 1200px;
   margin-inline: auto;
+}
+
+/* The News and Join Us pages sit a little further in than the others. */
+@media (min-width: 601px) {
+  .inset-page {
+    padding-inline: 2.5rem;
+  }
 }
 
 .title-bar {
   position: relative;
-  margin-block: 3rem 1.5rem;
+  margin-block: 3rem 0.5rem;
   padding-bottom: 0.5rem;
   background: #19191a;
   color: #f3f3f8;
@@ -437,7 +443,7 @@
   margin: 0.25rem 0;
   color: var(--ink);
   font-size: 1.05rem;
-  font-weight: 700;
+  font-weight: 400;
 }
 
 .home-news p {
@@ -710,9 +716,19 @@
   background: #e4bc6c;
 }
 
-.upcoming-section .title-bar,
-.past-section .title-bar {
-  margin-top: 0;
+.upcoming-section h2,
+.past-section h2 {
+  margin-bottom: 1.6rem;
+  color: #1e3a8a;
+  font-size: 2rem;
+  font-weight: 800;
+  letter-spacing: -0.5px;
+}
+
+.past-section h2 {
+  color: #374151;
+  font-size: 1.9rem;
+  font-weight: 700;
 }
 
 .events-contact {
@@ -783,7 +799,6 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  justify-content: flex-end;
   gap: 0.5rem;
   margin-top: 0.6rem;
 }
@@ -998,6 +1013,14 @@
 }
 
 /* --- News --- */
+
+.news-heading {
+  margin-block: 1.5rem;
+  color: #0c4a6e;
+  font-size: 2rem;
+  font-weight: 800;
+  text-align: center;
+}
 
 .impact-stats {
   display: grid;

@@ -3,7 +3,7 @@ import UpcomingEvents from '@/components/home/upcoming-events'
 import JsonLd from '@/components/json-ld'
 import Sponsors from '@/components/sponsors'
 import { news } from '@/data/news'
-import { formatDay } from '@/lib/maryland-time'
+import { formatShortDay } from '@/lib/maryland-time'
 import { organizationStructuredData } from '@/lib/organization'
 
 const BUILT_AT = Date.now()
@@ -47,7 +47,7 @@ export default function HomePage() {
           {news.slice(0, 3).map((post) => (
             <Link key={post.slug} href={`/news#${post.slug}`} className="home-news">
               <span>
-                {post.tag} · {formatDay(post.date)}
+                {post.tag} · {formatShortDay(post.date)}
               </span>
               <h3>{post.title}</h3>
               <p>{post.summary}</p>
