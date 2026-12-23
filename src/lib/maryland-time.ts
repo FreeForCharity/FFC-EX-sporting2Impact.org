@@ -78,6 +78,12 @@ export function formatDay(clock: string): string {
   return `${MONTHS[date.getUTCMonth()].slice(0, 3)} ${two(date.getUTCDate())}, ${date.getUTCFullYear()}`
 }
 
+/** 'Dec 9, 2026' */
+export function formatShortDay(clock: string): string {
+  const date = clockToDate(clock)
+  return `${MONTHS[date.getUTCMonth()].slice(0, 3)} ${date.getUTCDate()}, ${date.getUTCFullYear()}`
+}
+
 /** 'Dec 29, 2026 06:00 PM' */
 export function formatDayTime(clock: string): string {
   return `${formatDay(clock)} ${time(clockToDate(clock), true)}`

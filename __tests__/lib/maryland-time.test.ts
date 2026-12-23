@@ -5,6 +5,7 @@ import {
   formatLongDay,
   formatMonth,
   formatShort,
+  formatShortDay,
   marylandClock,
   toZonedIso,
 } from '../../src/lib/maryland-time'
@@ -24,6 +25,7 @@ describe('Maryland time', () => {
     const clock = '2026-12-05T18:00'
     expect(formatShort(clock)).toBe('Sat, Dec 5 · 6:00 PM')
     expect(formatDay(clock)).toBe('Dec 05, 2026')
+    expect(formatShortDay('2026-12-05')).toBe('Dec 5, 2026')
     expect(formatDayTime(clock)).toBe('Dec 05, 2026 06:00 PM')
     expect(formatLongDay('2026-12-05')).toBe('December 5, 2026')
     expect(formatMonth(clock)).toBe('December 2026')

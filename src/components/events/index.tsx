@@ -65,9 +65,7 @@ export default function Events({ builtAt }: { builtAt: number }) {
       <JsonLd data={eventsStructuredData(upcoming)} />
 
       <section className="upcoming-section" aria-labelledby="upcoming-heading">
-        <h2 id="upcoming-heading" className="title-bar">
-          Upcoming Events
-        </h2>
+        <h2 id="upcoming-heading">Upcoming Events</h2>
         <p className="events-contact">
           Questions about an event? Email <a href={`mailto:${EVENTS_EMAIL}`}>{EVENTS_EMAIL}</a>
         </p>
@@ -83,9 +81,7 @@ export default function Events({ builtAt }: { builtAt: number }) {
       </section>
 
       <section id="past-events" className="past-section" aria-labelledby="past-heading">
-        <h2 id="past-heading" className="title-bar">
-          Past Events
-        </h2>
+        <h2 id="past-heading">Past Events</h2>
         <div className="year-buttons" role="group" aria-label="Year">
           {past.map(({ year, events }) => (
             <button
