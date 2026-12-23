@@ -521,11 +521,12 @@ async function checkPlaceholderUrl(siteConfig) {
   for (const file of candidates) {
     const body = await readIfExists(file)
     if (!body) continue
-    if (!body.includes(PLACEHOLDER_HOST)) continue
+    const at = body.indexOf(PLACEHOLDER_HOST)
+    if (at === -1) continue
 
     const rel = relative(ROOT, file)
     warnings.push(
-      `${rel}:${lineAt(body, body.indexOf(PLACEHOLDER_HOST))} still references ` +
+      `${rel}:${lineAt(body, at)} still references ` +
         `${PLACEHOLDER_HOST} after this site rebranded to "${customRef}".`
     )
   }

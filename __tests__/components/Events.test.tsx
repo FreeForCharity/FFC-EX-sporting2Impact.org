@@ -29,8 +29,9 @@ describe('Events page', () => {
   })
 
   it('shows sign-up links and private sessions', () => {
-    render(<Events builtAt={freeze('2026-10-20T17:00:00Z')} />)
-    const register = screen.getAllByRole('link', { name: 'Register' })
+    render(<Events builtAt={freeze('2026-11-20T17:00:00Z')} />)
+    const register = screen.getAllByRole('link', { name: /^Register/ })
+    expect(screen.getByText('Private session for Sparksoft employees')).toBeInTheDocument()
     for (const link of register) expect(link.getAttribute('href')).toMatch(/^https:/)
   })
 

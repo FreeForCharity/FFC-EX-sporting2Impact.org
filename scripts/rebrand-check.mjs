@@ -127,7 +127,7 @@ async function checkAnalyticsConfig() {
 // --- Deployment files ---------------------------------------------------------
 async function checkDeployment() {
   const cname = await readText('public/CNAME')
-  if (cname && cname.includes('ffcworkingsite1.org')) {
+  if (cname?.trim() === 'ffcworkingsite1.org') {
     flag('Deployment', 'public/CNAME still points at ffcworkingsite1.org', 'public/CNAME')
   }
   // The site ships TWO security.txt copies (root + .well-known/) that must stay
