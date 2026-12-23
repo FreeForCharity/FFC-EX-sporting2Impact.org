@@ -11,24 +11,29 @@ Google Tag Manager (GTM) is a tag management system that allows you to manage an
 ### Components
 
 1. **GoogleTagManager** - Main component that injects the GTM script into the page
-2. **GoogleTagManagerNoScript** - Fallback iframe for users with JavaScript disabled
+
+There is deliberately NO `<noscript>` iframe component. It was removed because
+it is the one Google request a visitor cannot refuse: with JavaScript disabled
+the Consent Mode bootstrap never runs, the cookie banner never renders and the
+footer's "Do Not Sell or Share" control does not exist, yet the iframe would
+still load the container carrying no consent signal. Its absence is asserted in
+`tests/`, so re-adding it fails CI.
 
 ### Features
 
 - ✅ Standard GTM implementation following Google's guidelines
 - ✅ Initializes `dataLayer` before GTM loads
 - ✅ Uses Next.js Script component with `afterInteractive` strategy
-- ✅ Includes noscript fallback for accessibility
 - ✅ Integrates with existing cookie consent system
-- ✅ GTM ID hardcoded directly in component (no environment variable needed)
+- ✅ GTM ID in `src/lib/analytics.config.ts` (no environment variable needed)
 
 ## Configuration
 
 ### Setting Your GTM ID
 
-The GTM container ID is hardcoded directly in the component file. To update it:
+The GTM container ID lives in `src/lib/analytics.config.ts`. To update it:
 
-1. Open `src/components/GoogleTagManager/index.tsx`
+1. Open `src/lib/analytics.config.ts`
 2. Update the `GTM_ID` constant with your actual GTM container ID:
 
 ```tsx
@@ -43,7 +48,7 @@ Replace `GTM-XXXXXXX` with your actual GTM container ID from Google Tag Manager 
 The component is automatically integrated into the root layout (`src/app/layout.tsx`):
 
 ```tsx
-import GoogleTagManager, { GoogleTagManagerNoScript } from './../components/GoogleTagManager'
+import GoogleTagManager from './../components/google-tag-manager'
 
 export default function RootLayout({ children }) {
   return (
@@ -51,10 +56,7 @@ export default function RootLayout({ children }) {
       <head>
         <GoogleTagManager />
       </head>
-      <body>
-        <GoogleTagManagerNoScript />
-        {/* ... rest of body content */}
-      </body>
+      <body>{/* ... rest of body content */}</body>
     </html>
   )
 }
@@ -88,9 +90,34 @@ GTM works as a **functional script** and is always active. The existing `CookieC
 
 When users accept cookies, the `CookieConsent` component pushes a `consent_update` event to the dataLayer, which GTM can use to conditionally fire tags based on consent status.
 
-### 4. Noscript Fallback
+`marketing_consent` on that event is the **effective** advertising state, not
+the banner toggle. A visitor who accepted marketing and then opted out of
+sale/sharing — by the footer’s “Do Not Sell or Share” control, by a browser
+sending Global Privacy Control, or by this site being configured
+child-directed — publishes `marketing_consent: 'denied'`. Key marketing tags
+on this value rather than on your own copy of the banner choice; before this
+was the case, the event republished the raw preference and a container tag
+trusting it fired for an opted-out visitor.
 
-For users with JavaScript disabled, the component includes an iframe fallback that allows GTM to track basic page views.
+An opt-out made **during** a page pushes `{ marketing_consent: 'denied' }` with
+**no `event` key**. GTM merges dataLayer keys, so that corrects the variable
+without re-firing `consent_update` — which would re-trigger every tag keyed on
+that event and send a duplicate pageview from any whose conditions still hold.
+
+`analytics_consent` is deliberately **not** gated by the opt-out. It is an
+opt-out of sale/sharing for advertising, not a withdrawal of the first-party
+analytics consent the visitor gave.
+
+### 4. No Noscript Fallback
+
+There is deliberately no `<noscript>` iframe, and this section exists to say so
+rather than leave its removal looking like an oversight. With JavaScript
+disabled the Consent Mode bootstrap never runs, the cookie banner never
+renders and the “Do Not Sell or Share” control does not exist — yet the
+iframe would still request the GTM container carrying no consent signal,
+which made it the one Google request a visitor had no way to refuse. GA4
+cannot run without JavaScript, so it measured almost nothing in exchange.
+Its absence is asserted in the test suite, so re-adding it fails CI.
 
 ## Testing
 
@@ -105,7 +132,7 @@ Test coverage includes:
 
 - ✅ DataLayer initialization
 - ✅ GTM script loading
-- ✅ Noscript fallback presence
+- ✅ Absence of the `<noscript>` iframe (asserted, so re-adding it fails CI)
 - ✅ Event pushing to dataLayer
 - ✅ Cookie consent integration
 
@@ -113,12 +140,15 @@ Test coverage includes:
 
 ### GitHub Pages Deployment
 
-The site automatically deploys to GitHub Pages via `.github/workflows/nextjs.yml`. The GTM implementation works on both:
+The site automatically deploys to GitHub Pages via `.github/workflows/deploy.yml`. The GTM implementation works on both:
 
-1. **Custom domain**: https://www.ffcworkingsite1.org
-2. **GitHub Pages**: https://freeforcharity.github.io/FFC_Single_Page_Template/
+1. **GitHub Pages**: the project address for this repository, which is where the site is served while
+   no `public/CNAME` exists
+2. **Custom domain**: whatever `public/CNAME` names, once one is in service
 
-The GTM ID is hardcoded in the component, so no additional configuration is needed for deployment.
+The GTM ID lives in `src/lib/analytics.config.ts`, so no additional configuration is needed for deployment.
+An EMPTY id is supported and means "no container provisioned yet": both components then render nothing
+rather than emitting a tag that requests `gtm.js?id=` and fails in the browser.
 
 ### Local Development
 
@@ -163,12 +193,12 @@ In GTM, use Preview mode to:
 
 ## Security Considerations
 
-- ✅ GTM ID is hardcoded in the component (visible in source code)
+- ✅ GTM ID is in `src/lib/analytics.config.ts` (visible in source code)
 - ✅ Script uses official Google CDN
 - ✅ No sensitive data is sent to GTM by default
 - ✅ Integrates with cookie consent for privacy compliance
 
-**Note**: Since the GTM ID is hardcoded and visible in the source code, ensure you're using proper GTM security features like allowlists and container permissions to prevent unauthorized modifications.
+**Note**: Since the GTM ID is committed and visible in the source code, ensure you're using proper GTM security features like allowlists and container permissions to prevent unauthorized modifications.
 
 ## Performance
 
@@ -183,7 +213,7 @@ The GTM implementation is optimized for performance:
 
 ### GTM Not Loading
 
-1. Verify the GTM ID in `src/components/GoogleTagManager/index.tsx` is correct
+1. Verify the GTM ID in `src/lib/analytics.config.ts` is correct
 
 2. Check GTM ID format (should be `GTM-XXXXXXX`)
 
@@ -209,7 +239,7 @@ Note: Ad blockers may prevent GTM from loading. This is expected behavior and af
 
 To change the GTM container ID:
 
-1. Open `src/components/GoogleTagManager/index.tsx`
+1. Open `src/lib/analytics.config.ts`
 2. Update the `GTM_ID` constant:
    ```tsx
    const GTM_ID = 'GTM-NEW1234' // Your new GTM ID

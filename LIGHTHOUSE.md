@@ -142,9 +142,9 @@ The Lighthouse CI configuration is in `lighthouserc.json`:
       "staticDistDir": "./out",
       "url": [
         "http://localhost/index.html",
-        "http://localhost/cookie-policy.html",
-        "http://localhost/privacy-policy.html",
-        "http://localhost/terms-of-service.html"
+        "http://localhost/cookie-policy/",
+        "http://localhost/privacy-policy/",
+        "http://localhost/terms-of-service/"
       ],
       "numberOfRuns": 3
     }
@@ -152,7 +152,7 @@ The Lighthouse CI configuration is in `lighthouserc.json`:
 }
 ```
 
-**Important**: the URLs must match what the export writes. This site leaves `trailingSlash` unset, so each route is written as a flat `out/<route>.html` — audited above as `/cookie-policy.html`. The home page is `out/index.html`. Getting this wrong is not a partial failure: `lhci autorun` aborts the entire run on the first URL that 404s.
+**Important**: the URLs must match what the export writes. This site sets `trailingSlash: true`, so each route is written as `out/<route>/index.html` — audited above as `/cookie-policy/`, and a flat `<route>.html` does not exist. The home page is `out/index.html` either way. Getting this wrong is not a partial failure: `lhci autorun` aborts the entire run on the first URL that 404s.
 
 You can add more pages to audit by adding URLs to the `url` array. To see which pages are generated, check the `out/` directory after running `pnpm run build`.
 
@@ -162,7 +162,7 @@ You can add more pages to audit by adding URLs to the `url` array. To see which 
 
 ### Prerequisites
 
-- Node.js 20.x installed
+- Node.js 24.x installed
 - Site built and ready to serve
 
 ### Quick Start
@@ -508,7 +508,7 @@ The Lighthouse CI is integrated into the deployment pipeline with the following 
    - E2E tests run with Playwright
 
 2. **Deploy Workflow** (deploy.yml)
-   - Runs only on pushes to main branch
+   - Runs via `workflow_run` after the CI workflow succeeds on main, or manually via `workflow_dispatch`
    - Builds site for GitHub Pages
    - Deploys to GitHub Pages
 
@@ -522,7 +522,7 @@ The Lighthouse CI is integrated into the deployment pipeline with the following 
 
 ### Why This Order?
 
-- **After deployment**: Ensures Lighthouse audits the actual deployed site
+- **After deployment**: Re-audits each change that reached production (Lighthouse audits the local `./out` build via `staticDistDir`, not the live URL)
 - **On PRs**: Provides performance feedback before merging changes
 - **Independent build**: Lighthouse uses its own build to ensure consistency
 

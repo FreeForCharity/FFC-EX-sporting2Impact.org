@@ -1,0 +1,12 @@
+# RFC 9116 security.txt for Sporting2Impact Inc.
+# Keep these lines aligned with src/lib/site.config.ts. The addresses describe
+# the one origin this deploy serves; update them when the domain changes.
+# scripts/check-drift.mjs fails if they get out of step.
+
+Contact: mailto:info@sporting2impact.org
+Expires: 2027-12-31T00:00:00.000Z
+Preferred-Languages: en
+Canonical: https://freeforcharity.github.io/FFC-EX-sporting2Impact.org/.well-known/security.txt
+Canonical: https://freeforcharity.github.io/FFC-EX-sporting2Impact.org/security.txt
+Policy: https://freeforcharity.github.io/FFC-EX-sporting2Impact.org/vulnerability-disclosure-policy
+Acknowledgments: https://freeforcharity.github.io/FFC-EX-sporting2Impact.org/security-acknowledgements
